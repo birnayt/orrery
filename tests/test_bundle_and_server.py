@@ -267,3 +267,23 @@ def test_backed_sparse_h5ad_build_and_chunk_invariant_quick_pca(tmp_path: Path):
     emb_chunked = _quick_pca(X_mix, n, 2, chunk_size=128)
     emb_single = _quick_pca(X_mix, n, 2, chunk_size=n)
     assert np.allclose(emb_chunked, emb_single, atol=1e-5)
+
+
+def test_default_field_skips_numeric_priority_names(tmp_path: Path):
+    a = ad.AnnData(X=np.ones((4, 2), dtype=np.float32))
+    a.obsm["X_umap"] = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=np.float32)
+    a.obs["donor_id"] = [1, 2, 1, 2]
+    first = orrery.build(a, tmp_path / "only.orrery", gene_index=False)
+    info = orrery.info(first)
+    assert info["default_color_by"] == "all_cells"
+    assert {x["key"] for x in info["numeric_obs"]} == {"donor_id"}
+
+    a.obs["sample"] = [1, 1, 2, 2]
+    a.obs["region"] = pd.Categorical(["a", "b", "c", "a"])
+    a.obs["batch"] = pd.Categorical(["x", "x", "y", "y"])
+    h5 = tmp_path / "mixed.h5ad"
+    a.write_h5ad(h5)
+    second = orrery.build(h5, tmp_path / "mixed.orrery", gene_index=False)
+    info = orrery.info(second)
+    assert info["default_color_by"] == "batch"
+    assert {x["key"] for x in info["numeric_obs"]} == {"donor_id", "sample"}

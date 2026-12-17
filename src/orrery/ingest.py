@@ -125,7 +125,7 @@ def _pretty_space(key: str) -> str:
 
 
 def _pick_default_field(fields: dict[str, dict[str, Any]], orig_names: dict[str, str]) -> str:
-    lower_to_key = {orig.lower(): k for k, orig in orig_names.items()}
+    lower_to_key = {orig.lower(): k for k, orig in orig_names.items() if k in fields}
     for pref in DEFAULT_OBS_PRIORITY:
         if pref in lower_to_key:
             k = lower_to_key[pref]
