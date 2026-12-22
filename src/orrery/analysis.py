@@ -101,7 +101,7 @@ def _format_hit(
     group_val = (
         root.fields[group_col]["names"][int(root.columns[group_col][row_idx])]
         if group_col is not None
-        else root.name
+        else (root.meta.get("name") or root.id)
     )
     same_group = (
         int(root.columns[group_col][row_idx]) in query_groups if (group_col is not None and query_groups) else True
